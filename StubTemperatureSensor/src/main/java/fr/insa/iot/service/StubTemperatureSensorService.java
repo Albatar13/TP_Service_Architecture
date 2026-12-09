@@ -3,6 +3,7 @@ package fr.insa.iot.service;
 import java.time.LocalDateTime;
 import java.util.Random;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -11,14 +12,18 @@ import fr.insa.iot.models.TemperatureMeasurementDTO;
 
 @Component
 public class StubTemperatureSensorService {
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient;
     private final Random random = new Random();
 
-    private static final String API_URL =
-            "http://localhost:8080/api/publish-measurement";
+    @Value("${actuator.manager.service-id}")
+    private String manager_id;
 
     private static final String LOCATION = "Room 101";
 
+    public StubTemperatureSensorService(RestClient.Builder restClientBuilder) {
+    	this.restClient = restClientBuilder.build();
+    }
+    
     // Execute every 30 seconds
     @Scheduled(fixedRate = 30000)
     public void sendMeasurement() {
@@ -35,7 +40,7 @@ public class StubTemperatureSensorService {
 
         try {
             restClient.post()
-                    .uri(API_URL)
+                    .uri(manager_id + "/publish-measurement")
                     .body(measurement)
                     .retrieve()
                     .toBodilessEntity();

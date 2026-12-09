@@ -23,6 +23,7 @@ import org.springframework.web.client.RestClientException;
 
 import fr.insa.iot.models.TemperatureMeasurement;
 import fr.insa.iot.models.dto.TemperatureMeasurementDTO;
+import fr.insa.iot.models.enums.SensorType;
 import fr.insa.iot.service.TemperatureSensorManagerService;
 
 @RestController	
@@ -138,12 +139,17 @@ public class TemperatureSensorManagerController {
     // Notify subscribers of a specific location
     private void notifySubscribers(TemperatureMeasurementDTO dto) {
 
-        Set<String> urls = subscribers.get(dto.getLocation());
-        
-        urls.addAll(
-                subscribers.getOrDefault(dto.getLocation(), Set.of())
-        );
+        Set<String> urls = new HashSet<>();
 
+        // Subscribers interested in this location
+        if (dto.getLocation() != null) {
+            urls.addAll(
+                    subscribers.getOrDefault(
+                            dto.getLocation(), Set.of())
+            );
+        }
+
+        // Subscribers interested in all measurements
         urls.addAll(
                 subscribers.getOrDefault("*", Set.of())
         );
@@ -194,6 +200,23 @@ public class TemperatureSensorManagerController {
         return service.getMeasurementsByLocation(location);
     }
 
+    @GetMapping("/measurements/type/{type}")
+    public List<TemperatureMeasurement> getMeasurementsByType(
+            @PathVariable SensorType type) {
+
+        return service.getMeasurementsByType(type);
+    }
+    
+    @GetMapping("/measurements/indoor")
+    public List<TemperatureMeasurement> getIndoorMeasurements() {
+        return service.getIndoorMeasurements();
+    }
+ 
+    @GetMapping("/measurements/outdoor")
+    public List<TemperatureMeasurement> getOutdoorMeasurements() {
+        return service.getOutdoorMeasurements();
+    }
+    
     // Update a measurement
     @PutMapping("/measurements/{id}")
     public ResponseEntity<TemperatureMeasurement> updateMeasurement(

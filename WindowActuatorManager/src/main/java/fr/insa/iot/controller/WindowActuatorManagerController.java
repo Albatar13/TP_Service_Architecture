@@ -25,10 +25,10 @@ public class WindowActuatorManagerController {
 
     private final WindowActuatorManagerService service;
 
-    // Location -> Set of subscriber URLs
     private final Map<String, Set<String>> subscribers;
 
     private final RestClient restClient = RestClient.create();
+    
 
     public WindowActuatorManagerController(
             WindowActuatorManagerService service) {
@@ -140,13 +140,11 @@ public class WindowActuatorManagerController {
 
         Set<String> urls = new HashSet<>();
 
-        // Location-specific subscribers
         urls.addAll(
                 subscribers.getOrDefault(
                         dto.getLocation(), Set.of())
         );
 
-        // Global subscribers
         urls.addAll(
                 subscribers.getOrDefault("*", Set.of())
         );
